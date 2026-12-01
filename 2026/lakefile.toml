@@ -1,0 +1,10 @@
+name = "aoc2026"
+defaultTargets = ["aoc"]
+
+[[lean_lib]]
+name = "Aoc"
+globs = ["Aoc", "puzzles.*"]
+
+[[lean_exe]]
+name = "aoc"
+root = "Main"
