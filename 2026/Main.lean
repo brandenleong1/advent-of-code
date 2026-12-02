@@ -1,8 +1,8 @@
 import Aoc
--- import puzzles.Day01
+import puzzles.Day01
 
 def puzzles : List Puzzle := [
-  -- Day01.puzzle,
+  Day01.puzzle,
 ]
 
 def pad (n : Nat) : String :=
@@ -22,16 +22,29 @@ def check (label : String) (solve : String → String) (tests : List (String × 
       IO.println s!"  {label}: FAIL {f}"
   return failures.isEmpty
 
-def solve (p : Puzzle) : IO Unit := do
-  let path := s!"inputs/day{pad p.day}.txt"
+/-- Reads the real input from `file?` (`-` means stdin), defaulting to `inputs/dayNN.txt`. -/
+def readInput (day : Nat) (file? : Option String) : IO (Option String) := do
+  let path := file?.getD s!"inputs/day{pad day}.txt"
+  if path == "-" then
+    let stdin ← IO.getStdin
+    if ← stdin.isTty then
+      IO.eprintln "  paste input, then press Ctrl-D on an empty line:"
+    return some (← stdin.readToEnd)
   if ← System.FilePath.pathExists path then
-    let input ← IO.FS.readFile path
+    return some (← IO.FS.readFile path)
+  IO.println s!"  no {path}"
+  return none
+
+def solve (p : Puzzle) (file? : Option String) : IO Unit := do
+  if let some input ← readInput p.day file? then
     IO.println s!"  answer 1: {p.part1 input}"
     IO.println s!"  answer 2: {p.part2 input}"
-  else
-    IO.println s!"  no {path}"
 
-/-- `aoc` tests every day; `aoc <day>` tests that day, then solves its real input. -/
+/--
+`aoc` tests every day.
+`aoc <day> [file | -]` tests that day, then solves the real input:
+`inputs/dayNN.txt` by default, `file` if given, or stdin for `-`.
+-/
 def main (args : List String) : IO UInt32 := do
   let selected := match args.head? >>= String.toNat? with
     | some day => puzzles.filter (Puzzle.day · == day)
@@ -46,5 +59,5 @@ def main (args : List String) : IO UInt32 := do
     let ok2 ← check "part 2" p.part2 p.tests2
     allPassed := allPassed && ok1 && ok2
     if !args.isEmpty then
-      solve p
+      solve p args[1]?
   return if allPassed then 0 else 1
