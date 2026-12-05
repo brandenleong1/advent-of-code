@@ -2,11 +2,13 @@ import Aoc
 import puzzles.Day01
 import puzzles.Day02
 import puzzles.Day03
+import puzzles.Day04
 
 def puzzles : List Puzzle := [
   Day01.puzzle,
   Day02.puzzle,
   Day03.puzzle,
+  Day04.puzzle,
 ]
 
 def pad (n : Nat) : String :=
