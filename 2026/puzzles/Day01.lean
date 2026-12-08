@@ -71,9 +71,7 @@ def sample1 := "57
 
 def puzzle : Puzzle where
   day := 1
-  part1 := toString ∘ part1
-  part2 := toString ∘ part2
-  tests1 := [(sample1, Nat.repr (76 * 57 * 43))]
-  tests2 := [(sample1, Nat.repr (45 * 78 * 55))]
+  part1 := Part.simple part1 [(sample1, 76 * 57 * 43)]
+  part2 := Part.simple part2 [(sample1, 45 * 78 * 55)]
 
 end Day01

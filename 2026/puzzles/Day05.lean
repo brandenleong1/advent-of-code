@@ -130,9 +130,7 @@ def sample1 := "[9] [*9] [/2] [1->9] [oct] [bksp]"
 
 def puzzle : Puzzle where
   day := 5
-  part1 := toString ∘ part1
-  part2 := toString ∘ part2
-  tests1 := [(sample1, Nat.repr 4268)]
-  tests2 := [(sample1, Nat.repr 35332647)]
+  part1 := Part.simple part1 [(sample1, 4268)]
+  part2 := Part.simple part2 [(sample1, 35332647)]
 
 end Day05

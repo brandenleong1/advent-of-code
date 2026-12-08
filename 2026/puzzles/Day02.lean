@@ -119,9 +119,7 @@ def sample6 := "roygbvroygbvroygbv"
 
 def puzzle : Puzzle where
   day := 2
-  part1 := toString ∘ part1
-  part2 := toString ∘ part2
-  tests1 := [(sample1, Nat.repr 11), (sample2, Nat.repr 30), (sample3, Nat.repr 35)]
-  tests2 := [(sample4, Nat.repr 33), (sample5, Nat.repr 55), (sample6, Nat.repr 103)]
+  part1 := Part.simple part1 [(sample1, 11), (sample2, 30), (sample3, 35)]
+  part2 := Part.simple part2 [(sample4, 33), (sample5, 55), (sample6, 103)]
 
 end Day02

@@ -19,14 +19,14 @@ def pad (n : Nat) : String :=
   if n < 10 then s!"0{n}" else toString n
 
 /-- Prints the results of one part's tests; returns whether they all passed. -/
-def check (label : String) (solve : String → String) (tests : List (String × String)) : IO Bool := do
-  let failures := tests.filterMap fun (input, expected) =>
-    let got := solve input
+def check (label : String) (p : Part) : IO Bool := do
+  let failures := p.tests.filterMap fun (input, expected) =>
+    let got := p.solve input
     if got == expected then none else some s!"expected {expected}, got {got}"
-  if tests.isEmpty then
+  if p.tests.isEmpty then
     IO.println s!"  {label}: no tests"
   else if failures.isEmpty then
-    IO.println s!"  {label}: {tests.length} passed"
+    IO.println s!"  {label}: {p.tests.length} passed"
   else
     for f in failures do
       IO.println s!"  {label}: FAIL {f}"
@@ -47,8 +47,8 @@ def readInput (day : Nat) (file? : Option String) : IO (Option String) := do
 
 def solve (p : Puzzle) (file? : Option String) : IO Unit := do
   if let some input ← readInput p.day file? then
-    IO.println s!"  answer 1: {p.part1 input}"
-    IO.println s!"  answer 2: {p.part2 input}"
+    IO.println s!"  answer 1: {p.part1.solve (p.part1.fromFile input)}"
+    IO.println s!"  answer 2: {p.part2.solve (p.part2.fromFile input)}"
 
 /--
 `aoc` tests every day.
@@ -65,8 +65,8 @@ def main (args : List String) : IO UInt32 := do
   let mut allPassed := true
   for p in selected do
     IO.println s!"Day {pad p.day}"
-    let ok1 ← check "part 1" p.part1 p.tests1
-    let ok2 ← check "part 2" p.part2 p.tests2
+    let ok1 ← check "part 1" p.part1
+    let ok2 ← check "part 2" p.part2
     allPassed := allPassed && ok1 && ok2
     if !args.isEmpty then
       solve p args[1]?

@@ -241,29 +241,27 @@ def sample18 := "#######
 
 def puzzle : Puzzle where
   day := 3
-  part1 := toString ∘ part1
-  part2 := toString ∘ part2
-  tests1 := [
-    (sample1, Nat.repr 1),
-    (sample2, Nat.repr 1),
-    (sample3, Nat.repr 1),
-    (sample4, Nat.repr 1),
-    (sample5, Nat.repr 2),
-    (sample6, Nat.repr 2),
-    (sample7, Nat.repr 2),
-    (sample8, Nat.repr 2),
-    (sample9, Nat.repr 5),
-    (sample10, Nat.repr 30)
+  part1 := Part.simple part1 [
+    (sample1, 1),
+    (sample2, 1),
+    (sample3, 1),
+    (sample4, 1),
+    (sample5, 2),
+    (sample6, 2),
+    (sample7, 2),
+    (sample8, 2),
+    (sample9, 5),
+    (sample10, 30)
   ]
-  tests2 := [
-    (sample11, Nat.repr 1),
-    (sample12, Nat.repr 1),
-    (sample13, Nat.repr 1),
-    (sample14, Nat.repr 1),
-    (sample15, Nat.repr 6),
-    (sample16, Nat.repr 6),
-    (sample17, Nat.repr 5),
-    (sample18, Nat.repr 196)
+  part2 := Part.simple part2 [
+    (sample11, 1),
+    (sample12, 1),
+    (sample13, 1),
+    (sample14, 1),
+    (sample15, 6),
+    (sample16, 6),
+    (sample17, 5),
+    (sample18, 196)
   ]
 
 end Day03

@@ -71,9 +71,7 @@ b?g??
 
 def puzzle : Puzzle where
   day := 4
-  part1 := toString ∘ part1
-  part2 := toString ∘ part2
-  tests1 := [(sample1, Nat.repr 16)]
-  tests2 := [(sample2, Nat.repr 16)]
+  part1 := Part.simple part1 [(sample1, 16)]
+  part2 := Part.simple part2 [(sample2, 16)]
 
 end Day04
