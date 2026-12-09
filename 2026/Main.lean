@@ -6,6 +6,7 @@ import puzzles.Day04
 import puzzles.Day05
 import puzzles.Day06
 import puzzles.Day07
+import puzzles.Day08
 
 def puzzles : List Puzzle := [
   Day01.puzzle,
@@ -15,6 +16,7 @@ def puzzles : List Puzzle := [
   Day05.puzzle,
   Day06.puzzle,
   Day07.puzzle,
+  Day08.puzzle,
 ]
 
 def pad (n : Nat) : String :=
