@@ -5,42 +5,22 @@ import puzzles.Utils
 
 namespace Day03
 
-abbrev Array2 := Array (Array Bool)
-abbrev Coord := Nat × Nat
+section
+variable {rows cols : Nat}
 
-structure Grid2 where
-  grid : Array2
-  width: Nat
-  p: ∀ r : Fin (Array.size grid), (Array.size grid[r]) = width
-
-def Array2.toGrid2 (a : Array2) : Option Grid2 :=
-  let width := Option.getD (Option.map Array.size a[0]?) 0
-  if h : ∀ r : Fin (Array.size a), (Array.size a[r]) = width then
-    some { grid := a, width := width, p := h }
-  else
-    none
-
-abbrev Grid2.Pos (g : Grid2) := Fin (Array.size g.grid) × Fin g.width
-
-def Grid2.pos? (g : Grid2) (c : Coord) : Option (Grid2.Pos g) :=
-  if hr : c.1 < Array.size g.grid then
-    if hc : c.2 < g.width then
-      some (Fin.mk c.1 hr, Fin.mk c.2 hc)
-    else
-      none
-  else
-    none
-
-def Grid2.get (g : Grid2) (r : Fin (Array.size g.grid)) (c : Fin g.width) : Bool :=
-  g.grid[r][c]'(by have := g.p r; omega)
-
-def check_rect (g : Grid2) (p1 : Coord) (p2 : Coord) : Option Bool :=
-  match (Grid2.pos? g p1), (Grid2.pos? g p2) with
+def check_rect (g : Utils.Grid2' Bool rows cols) (p1 : Utils.Coord) (p2 : Utils.Coord) : Option Bool :=
+  match (Utils.Grid2'.pos? p1 : Option (Utils.Grid2'.Pos rows cols)), (Utils.Grid2'.pos? p2 : Option (Utils.Grid2'.Pos rows cols)) with
   | some (r1, c1), some (r2, c2) =>
-      some (Grid2.get g r1 c1 && Grid2.get g r2 c2 && Grid2.get g r1 c2 && Grid2.get g r2 c1)
+      some (Utils.Grid2'.get g (r1, c1) && Utils.Grid2'.get g (r2, c2) &&
+            Utils.Grid2'.get g (r1, c2) && Utils.Grid2'.get g (r2, c1))
   | _, _ => none
 
-def parse (input : String) : Array2 :=
+def get_points (g : Utils.Grid2' Bool rows cols) : Array Utils.Coord :=
+  Utils.Grid2'.fold g (λ acc (r, c) e => if e then Array.push acc (r.val, c.val) else acc) #[]
+
+end
+
+def parse (input : String) : Utils.Array2 Bool :=
   let trimmed := String.Slice.toString (String.trimAscii input)
   let lines := List.toArray (String.splitOn trimmed "\n")
   let grid_chars := Array.map (λ line => (Utils.str_to_arr line)) lines
@@ -48,62 +28,38 @@ def parse (input : String) : Array2 :=
   Array.map (λ r => (Array.map (λ c => c == '#') r)) grid_chars
 
 def part1 (input : String) : Nat :=
-  let a : Array2 := parse input
-  let g? := Array2.toGrid2 a
-
-  match g? with
+  match Utils.Array2.toGrid2 (parse input) with
   | none => 0
-  | some g =>
-    (Array.foldl (λ acc_r r =>
-      (Array.foldl (λ acc_c c =>
-        let r_i := r.2
-        let c_i := c.2
+  | some grid2 =>
+    let r_max := grid2.height
+    let c_max := grid2.width
+    Utils.Grid2'.fold grid2.grid (λ acc (r, c) _ =>
+      let r_i := r.val
+      let c_i := c.val
 
-        let coord : Coord := (r_i, c_i)
+      if r_i < r_max - 1 then
+        if c_i < c_max - 1 then
+          let d_to_go := Nat.min (r_max - r_i - 1) (c_max - c_i - 1)
 
-        let r_max := Array.size g.grid
-        let c_max := g.width
+          let search_rs := Array.range' (r_i + 1) d_to_go 1
 
-        if r_i < r_max - 1 then
-          if c_i < c_max - 1 then
-            let d_to_go := Nat.min (r_max - r_i - 1) (c_max - c_i - 1)
-
-            let search_rs := Array.range' (r_i + 1) d_to_go 1
-
-            (Array.foldl (λ acc_r2 r2 =>
-              let c2 := c_i + (r2 - r_i)
-              let res := check_rect g coord (r2, c2)
-                match res with
-                | none => acc_r2
-                | some b =>
-                  acc_r2 + (Bool.toNat b)
-            ) acc_c) search_rs
-
-          else
-            acc_c
+          (Array.foldl (λ acc_r2 r2 =>
+            let c2 := c_i + (r2 - r_i)
+            match check_rect grid2.grid (r_i, c_i) (r2, c2) with
+            | none => acc_r2
+            | some b => acc_r2 + (Bool.toNat b)
+          ) acc) search_rs
         else
-          acc_c
-      ) acc_r) (Array.zipIdx r.1)
-    ) 0) (Array.zipIdx g.grid)
-
-def get_points (g : Array2) : Array Coord :=
-  Array.flatMap (λ (r, r_i)  =>
-    Array.filterMap (λ (e, c_i) =>
-      if e then
-        some (r_i, c_i)
+          acc
       else
-        none
-    ) (Array.zipIdx r)
-  ) (Array.zipIdx g)
+        acc
+    ) 0
 
 def part2 (input : String) : Nat :=
-  let a : Array2 := parse input
-  let g? := Array2.toGrid2 a
-
-  match g? with
+  match Utils.Array2.toGrid2 (parse input) with
   | none => 0
-  | some g =>
-    let points := get_points g.grid
+  | some grid2 =>
+    let points := get_points grid2.grid
     let points_set := Std.HashSet.ofArray points
 
     (Array.foldl (λ acc1 p1 =>
